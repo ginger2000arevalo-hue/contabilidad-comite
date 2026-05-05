@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contabilidad del Comité - Iglesia</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-cyan: #06b6d4;
+            --primary-pink: #ec4899;
+            --primary-purple: #a855f7;
+            --primary-white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --green-600: #16a34a;
+            --red-600: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f3f4f6 50%, #faf5ff 100%);
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #dbeafe;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #06b6d4, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #0891b2, #ec4899, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+
+        .header-title p {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background-color: var(--gray-100);
+        }
+
+        .btn-text {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(90deg, #06b6d4, #a855f7);
+            color: white;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .btn-text:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+
+        .navigation {
+            background: white;
+            border-bottom: 2px solid var(--gray-200);
+            padding: 0;
+            overflow-x: auto;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 500;
+            color: var(--gray-600);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .nav-tab:hover {
+            color: var(--gray-800);
+            background: var(--gray-50);
+        }
+
+        .nav-tab.active {
+            color: var(--primary-cyan);
+            border-bottom-color: var(--primary-cyan);
+        }
+
+        .page-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-icon {
+            font-size: 2rem;
+        }
+
+        .page-description {
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .summary-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-card.income { border-color: #a5f3fc; }
+        .summary-card.expense { border-color: #e9d5ff; }
+        .summary-card.balance { background: linear-gradient(135deg, #f0f9ff, #faf5ff); border-color: #d1d5db; }
+        .summary-card.balance.positive { background: linear-gradient(135deg, #dcfce7, #f0f9ff); border-color: #86efac; }
+        .summary-card.balance.negative { background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: #fca5a5; }
+
+        .summary-content h3 {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-amount {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .summary-card.income .summary-amount { color: #0891b2; }
+        .summary-card.expense .summary-amount { color: #9333ea; }
+        .summary-card.balance .summary-amount { color: #0891b2; }
+        .summary-card.balance.negative .summary-amount { color: #dc2626; }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-card h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(90deg, #06b6d4, #a855f7);
+            color: white;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            background: linear-gradient(90deg, #f0f9ff, #faf5ff);
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .card-header-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .total-info {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+        }
+
+        .total-amount {
+            font-weight: 700;
+            color: var(--primary-cyan);
+        }
+
+        .record-count {
+            background: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #9333ea;
+            border: 1px solid #e9d5ff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            border-bottom: 1px solid var(--gray-100);
+            background-color: var(--gray-50);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--gray-600);
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 0.875rem;
+        }
+
+        tbody tr:hover { background-color: var(--gray-50); }
+
+        .date-cell { color: var(--gray-700); }
+        .description-cell { font-weight: 500; color: var(--gray-800); }
+        .amount-cell { font-weight: 700; color: var(--primary-cyan); text-align: right; }
+
+        .delete-btn {
+            padding: 0.5rem;
+            color: var(--red-600);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover { background-color: #fee2e2; }
+
+        .empty-state {
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+
+        .empty-state p {
+            color: var(--gray-500);
+            font-size: 1.125rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            background: linear-gradient(90deg, #f0f9ff, #faf5ff);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin: 0;
+        }
+
+        .close-btn {
+            font-size: 1.5rem;
+            color: var(--gray-500);
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #15803d;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message.show { display: block; }
+
+        .auto-sync-status {
+            background: #dbeafe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-input-label {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(90deg, #06b6d4, #a855f7);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+
+        .import-section {
+            background: #f0f9ff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px dashed var(--primary-cyan);
+            margin-bottom: 2rem;
+        }
+
+        .import-section h3 {
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+        }
+
+        .format-info {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+            }
+            .nav-tab {
+                padding: 0.75rem 1rem;
+                font-size: 0.85rem;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="header-left">
+                <div class="header-icon">💰</div>
+                <div class="header-title">
+                    <h1>Contabilidad del Comité</h1>
+                    <p>Iglesia - Gestión Financiera</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-text" id="btnImport" title="Importar Excel">📥 Importar</button>
+                <button class="btn-text" id="btnSetupDrive" title="Configurar Google Drive">☁️ Drive</button>
+                <button class="btn-icon" id="btnDailyLog" title="Ver registro diario">📅</button>
+                <button class="btn-icon" id="btnExportPDF" title="Exportar PDF">📄</button>
+                <button class="btn-icon" id="btnExportJSON" title="Exportar JSON">⬇️</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navigation">
+        <div class="nav-container" id="navTabs"></div>
+    </nav>
+
+    <main class="page-container">
+        <div class="page active" id="page-general">
+            <div class="page-title">
+                <span class="page-icon">📊</span>
+                <span>Contabilidad General</span>
+            </div>
+            <div class="page-description">
+                Resumen general de ingresos, gastos y balance
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✅ Datos guardados exitosamente
+            </div>
+
+            <div class="cards-container">
+                <div class="summary-card income">
+                    <div class="summary-content">
+                        <h3>Ingresos Totales</h3>
+                        <div class="summary-amount" id="totalIncome">$0.00</div>
+                    </div>
+                </div>
+                <div class="summary-card expense">
+                    <div class="summary-content">
+                        <h3>Gastos</h3>
+                        <div class="summary-amount" id="totalExpense">$0.00</div>
+                    </div>
+                </div>
+                <div class="summary-card balance" id="balanceCard">
+                    <div class="summary-content">
+                        <h3>Saldo / Diferencia</h3>
+                        <div class="summary-amount" id="balance">$0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auto-sync-status" id="syncStatus">
+                ☁️ Auto-sincronización: Deshabilitada (Configura Google Drive para activar)
+            </div>
+
+            <div class="data-card" style="margin-top: 2rem;">
+                <div class="card-header">
+                    <div class="card-header-info">
+                        <h3>Todos los Registros</h3>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Descripción / Concepto</th>
+                                <th>Categoría</th>
+                                <th>Ingresos (+)</th>
+                                <th>Gastos (-)</th>
+                                <th>Saldo</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mainTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL IMPORTAR EXCEL -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📥 Importar Datos desde Excel</h2>
+                <button class="close-btn" id="closeImport">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-section">
+                    <h3>📋 Importar Archivo Excel</h3>
+                    <p style="margin-bottom: 1rem; color: var(--gray-600);">
+                        Sube tu Excel con el siguiente formato:
+                    </p>
+                    <div class="format-info">
+                        <strong>Columnas requeridas:</strong><br>
+                        • Fecha (formato: DD/MM/YYYY o YYYY-MM-DD)<br>
+                        • Descripción / Concepto<br>
+                        • Ingresos (+)<br>
+                        • Gastos (-)<br>
+                        • Saldo / Diferencia<br>
+                    </div>
+                </div>
+
+                <div class="file-input-wrapper">
+                    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+                    <label for="excelFile" class="file-input-label">
+                        📂 Selecciona archivo Excel o CSV
+                    </label>
+                </div>
+
+                <div style="margin-top: 1rem;">
+                    <button class="btn-submit" id="btnProcessExcel">Importar Datos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GOOGLE DRIVE -->
+    <div class="modal" id="driveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>☁️ Configurar Google Drive</h2>
+                <button class="close-btn" id="closeDrive">✕</button>
+            </div>
+            <div class="modal-body">
+                <h3>Auto-sincronización en Google Drive</h3>
+                <p style="margin-bottom: 1rem;">
+                    La app puede generar un archivo JSON automáticamente cada vez que hagas cambios. 
+                    Luego puedes subir este archivo a Google Drive manualmente.
+                </p>
+
+                <div style="background: #f0f9ff; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="enableAutoSync" />
+                        <strong>Habilitar auto-generación de JSON</strong>
+                    </label>
+                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-top: 0.5rem;">
+                        Cuando habilites esto, cada cambio generará un archivo JSON 
+                        que puedes descargar y guardar en Google Drive.
+                    </p>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Pasos para sincronizar:</h3>
+                <ol style="margin-left: 1.5rem; line-height: 2;">
+                    <li>Habilita "Auto-generación de JSON" aquí</li>
+                    <li>Haz cambios en la app (agregar, editar registros)</li>
+                    <li>El archivo JSON se genera automáticamente</li>
+                    <li>Descarga el archivo (botón ⬇️)</li>
+                    <li>Sube a tu carpeta "Contabilidad Comité" en Google Drive</li>
+                    <li>¡Datos respaldados! ☁️</li>
+                </ol>
+
+                <button class="btn-submit" id="btnClose" style="margin-top: 2rem;">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRO DIARIO -->
+    <div class="modal" id="dailyLogModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Registro Diario</h2>
+                <button class="close-btn" id="closeDailyLog">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="dailyLogContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CATEGORIES = {
+            general: { name: 'General', icon: '📊', entries: [] },
+            ofrendas: { name: 'Ofrendas', icon: '🙏', entries: [] },
+            sobres: { name: 'Entrega de Sobres', icon: '📮', entries: [] },
+            actividades: { name: 'Actividades', icon: '🎯', entries: [] },
+            gastosActividades: { name: 'Gastos de Actividades', icon: '💸', entries: [] }
+        };
+
+        let entries = JSON.parse(localStorage.getItem('entries')) || [];
+        let dailyLog = JSON.parse(localStorage.getItem('dailyLog')) || [];
+        let autoSyncEnabled = localStorage.getItem('autoSync') === 'true';
+        let driveAccessToken = localStorage.getItem('driveToken') || null;
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' }).format(amount);
+        }
+
+        function saveData() {
+            localStorage.setItem('entries', JSON.stringify(entries));
+            if (autoSyncEnabled) {
+                generateAutoSync();
+            }
+        }
+
+        function addDailyLog(action, details) {
+            const logEntry = {
+                date: new Date().toLocaleString('es-EC'),
+                action: action,
+                details: details,
+                timestamp: new Date().getTime()
+            };
+            dailyLog.push(logEntry);
+            localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
+        }
+
+        function calculateTotals() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+            
+            entries.forEach(entry => {
+                if (entry.ingresos && entry.ingresos > 0) totalIncome += entry.ingresos;
+                if (entry.gastos && entry.gastos > 0) totalExpense += entry.gastos;
+            });
+            
+            return {
+                income: totalIncome,
+                expense: totalExpense,
+                balance: totalIncome - totalExpense
+            };
+        }
+
+        function categorizeEntry(descripcion) {
+            const desc = descripcion.toLowerCase();
+            if (desc.includes('ofrenda') || desc.includes('ofrendas')) return 'ofrendas';
+            if (desc.includes('sobre') || desc.includes('entrega')) return 'sobres';
+            if (desc.includes('actividad') || desc.includes('pollo') || desc.includes('naranja')) return 'actividades';
+            if (desc.includes('gasto') || desc.includes('costo')) return 'gastosActividades';
+            return 'general';
+        }
+
+        function generateAutoSync() {
+            const data = {
+                exportDate: new Date().toLocaleString('es-EC'),
+                entries: entries,
+                totals: calculateTotals(),
+                dailyLog: dailyLog,
+                version: '1.4'
+            };
+            const text = JSON.stringify(data, null, 2);
+            localStorage.setItem('lastAutoSync', text);
+            updateSyncStatus();
+        }
+
+        function updateSyncStatus() {
+            const status = document.getElementById('syncStatus');
+            if (autoSyncEnabled) {
+                status.innerHTML = '☁️ Auto-sincronización: <strong>Habilitada</strong> - Archivos generados automáticamente';
+                status.style.background = '#dcfce7';
+                status.style.borderColor = '#86efac';
+                status.style.color = '#15803d';
+            } else {
+                status.innerHTML = '☁️ Auto-sincronización: Deshabilitada (Configura Google Drive para activar)';
+            }
+        }
+
+        // IMPORTAR EXCEL
+        document.getElementById('btnImport').addEventListener('click', () => {
+            document.getElementById('importModal').classList.add('active');
+        });
+
+        document.getElementById('closeImport').addEventListener('click', () => {
+            document.getElementById('importModal').classList.remove('active');
+        });
+
+        document.getElementById('btnSetupDrive').addEventListener('click', () => {
+            document.getElementById('driveModal').classList.add('active');
+        });
+
+        document.getElementById('closeDrive').addEventListener('click', () => {
+            document.getElementById('driveModal').classList.remove('active');
+        });
+
+        document.getElementById('btnClose').addEventListener('click', () => {
+            document.getElementById('driveModal').classList.remove('active');
+        });
+
+        document.getElementById('enableAutoSync').addEventListener('change', (e) => {
+            autoSyncEnabled = e.target.checked;
+            localStorage.setItem('autoSync', autoSyncEnabled);
+            updateSyncStatus();
+            if (autoSyncEnabled) {
+                generateAutoSync();
+                addDailyLog('HABILITAR_AUTOSYNC', 'Auto-sincronización habilitada');
+                showSuccessMessage('Auto-sincronización habilitada. Los cambios se generarán automáticamente.');
+            } else {
+                addDailyLog('DESHABILITAR_AUTOSYNC', 'Auto-sincronización deshabilitada');
+            }
+        });
+
+        document.getElementById('btnProcessExcel').addEventListener('click', () => {
+            const fileInput = document.getElementById('excelFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Por favor selecciona un archivo');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = e.target.result;
+                    const workbook = XLSX.read(data, { type: 'binary' });
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+
+                    let importedCount = 0;
+                    rows.forEach(row => {
+                        const fecha = Object.keys(row).find(k => k.toLowerCase().includes('fecha'));
+                        const descripcion = Object.keys(row).find(k => k.toLowerCase().includes('descripción') || k.toLowerCase().includes('concepto'));
+                        const ingresos = Object.keys(row).find(k => k.toLowerCase().includes('ingreso'));
+                        const gastos = Object.keys(row).find(k => k.toLowerCase().includes('gasto'));
+                        const saldo = Object.keys(row).find(k => k.toLowerCase().includes('saldo'));
+
+                        if (fecha && descripcion) {
+                            let fechaValor = row[fecha];
+                            
+                            if (typeof fechaValor === 'number') {
+                                fechaValor = new Date((fechaValor - 25569) * 86400 * 1000).toISOString().split('T')[0];
+                            } else if (typeof fechaValor === 'string') {
+                                if (fechaValor.includes('/')) {
+                                    const partes = fechaValor.split('/');
+                                    if (partes.length === 3) {
+                                        const d = parseInt(partes[0]);
+                                        const m = parseInt(partes[1]);
+                                        const y = parseInt(partes[2]);
+                                        fechaValor = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                                    }
+                                }
+                            }
+
+                            const desc = row[descripcion];
+                            const categoria = categorizeEntry(desc);
+
+                            const entry = {
+                                id: Date.now() + Math.random(),
+                                fecha: fechaValor,
+                                descripcion: desc,
+                                categoria: categoria,
+                                ingresos: ingresos ? parseFloat(String(row[ingresos] || 0).replace('$', '').replace(',', '')) || 0 : 0,
+                                gastos: gastos ? parseFloat(String(row[gastos] || 0).replace('$', '').replace(',', '')) || 0 : 0,
+                                saldo: saldo ? parseFloat(String(row[saldo] || 0).replace('$', '').replace(',', '')) || 0 : 0,
+                                timestamp: new Date().toLocaleString()
+                            };
+
+                            entries.push(entry);
+                            importedCount++;
+                        }
+                    });
+
+                    saveData();
+                    addDailyLog('IMPORTAR_EXCEL', `${importedCount} registros importados`);
+                    updateUI();
+                    showSuccessMessage();
+                    alert(`✅ Se importaron ${importedCount} registros exitosamente`);
+                    document.getElementById('importModal').classList.remove('active');
+                    fileInput.value = '';
+                } catch (error) {
+                    alert('Error al leer el archivo. Verifica que sea un Excel válido.');
+                    console.error(error);
+                }
+            };
+            reader.readAsBinaryString(file);
+        });
+
+        function addRecord(categoria) {
+            const page = document.getElementById(`page-${categoria}`);
+            const fecha = page.querySelector('.input-fecha').value;
+            const descripcion = page.querySelector('.input-descripcion').value.trim();
+            const ingresos = parseFloat(page.querySelector('.input-ingresos').value) || 0;
+            const gastos = parseFloat(page.querySelector('.input-gastos').value) || 0;
+
+            if (!fecha || !descripcion) {
+                alert('Por favor completa fecha y descripción');
+                return;
+            }
+
+            const saldo = ingresos - gastos;
+            entries.push({
+                id: Date.now(),
+                fecha,
+                descripcion,
+                categoria: categoria,
+                ingresos,
+                gastos,
+                saldo,
+                timestamp: new Date().toLocaleString()
+            });
+
+            addDailyLog('AGREGAR_REGISTRO', `${CATEGORIES[categoria].name}: ${descripcion}`);
+            saveData();
+            updateUI();
+            showSuccessMessage();
+
+            page.querySelector('.input-fecha').value = new Date().toISOString().split('T')[0];
+            page.querySelector('.input-descripcion').value = '';
+            page.querySelector('.input-ingresos').value = '';
+            page.querySelector('.input-gastos').value = '';
+        }
+
+        function deleteRecord(id) {
+            if (confirm('¿Estás seguro?')) {
+                const entry = entries.find(e => e.id === id);
+                entries = entries.filter(e => e.id !== id);
+                addDailyLog('ELIMINAR_REGISTRO', entry.descripcion);
+                saveData();
+                updateUI();
+            }
+        }
+
+        function showSuccessMessage(message = '✅ Datos guardados exitosamente') {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = message;
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 2000);
+        }
+
+        function createPages() {
+            const navContainer = document.getElementById('navTabs');
+            const pageContainer = document.querySelector('.page-container');
+
+            const generalTab = document.createElement('button');
+            generalTab.className = 'nav-tab active';
+            generalTab.textContent = '📊 General';
+            generalTab.onclick = () => switchPage('general');
+            navContainer.appendChild(generalTab);
+
+            Object.entries(CATEGORIES).filter(([key]) => key !== 'general').forEach(([key, cat]) => {
+                const tab = document.createElement('button');
+                tab.className = 'nav-tab';
+                tab.textContent = `${cat.icon} ${cat.name}`;
+                tab.onclick = () => switchPage(key);
+                navContainer.appendChild(tab);
+
+                const page = document.createElement('div');
+                page.className = 'page';
+                page.id = `page-${key}`;
+                page.innerHTML = `
+                    <div class="page-title">
+                        <span class="page-icon">${cat.icon}</span>
+                        <span>${cat.name}</span>
+                    </div>
+                    <div class="page-description">
+                        Registra todos los movimientos de ${cat.name.toLowerCase()}
+                    </div>
+
+                    <div class="form-card">
+                        <h3>➕ Nuevo Registro</h3>
+                        <div class="form-grid">
+                            <input type="text" class="input-descripcion" placeholder="Descripción">
+                            <input type="number" class="input-ingresos" placeholder="Ingresos" step="0.01">
+                            <input type="number" class="input-gastos" placeholder="Gastos" step="0.01">
+                            <input type="date" class="input-fecha">
+                        </div>
+                        <button class="btn-submit" onclick="addRecord('${key}')">+ Agregar Registro</button>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header">
+                            <div class="card-header-info">
+                                <h3>${cat.name}</h3>
+                                <div class="total-info">Total Ingresos: <span class="total-income-${key}">$0.00</span></div>
+                                <div class="total-info">Total Gastos: <span class="total-expense-${key}">$0.00</span></div>
+                            </div>
+                            <span class="record-count" id="count-${key}">0 registros</span>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Descripción</th>
+                                        <th>Ingresos</th>
+                                        <th>Gastos</th>
+                                        <th>Saldo</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-${key}">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                pageContainer.appendChild(page);
+            });
+
+            updateUI();
+        }
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function updateUI() {
+            const totals = calculateTotals();
+            
+            document.getElementById('totalIncome').textContent = formatCurrency(totals.income);
+            document.getElementById('totalExpense').textContent = formatCurrency(totals.expense);
+            document.getElementById('balance').textContent = formatCurrency(totals.balance);
+            
+            const balanceCard = document.getElementById('balanceCard');
+            balanceCard.classList.remove('positive', 'negative');
+            if (totals.balance < 0) balanceCard.classList.add('negative');
+            else if (totals.balance > 0) balanceCard.classList.add('positive');
+
+            const tbody = document.getElementById('mainTableBody');
+            if (entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><p>No hay registros aún</p></td></tr>`;
+            } else {
+                tbody.innerHTML = entries.map(entry => `
+                    <tr>
+                        <td class="date-cell">${entry.fecha}</td>
+                        <td class="description-cell">${entry.descripcion}</td>
+                        <td>${CATEGORIES[entry.categoria]?.icon || '📌'} ${CATEGORIES[entry.categoria]?.name || entry.categoria}</td>
+                        <td class="amount-cell">${entry.ingresos > 0 ? formatCurrency(entry.ingresos) : '-'}</td>
+                        <td class="amount-cell">${entry.gastos > 0 ? formatCurrency(entry.gastos) : '-'}</td>
+                        <td class="amount-cell">${formatCurrency(entry.saldo)}</td>
+                        <td style="text-align:center"><button class="delete-btn" onclick="deleteRecord(${entry.id})">🗑️</button></td>
+                    </tr>
+                `).join('');
+            }
+
+            // Actualizar por categoría
+            Object.keys(CATEGORIES).filter(key => key !== 'general').forEach(key => {
+                const categoryEntries = entries.filter(e => e.categoria === key);
+                const tbody = document.getElementById(`table-${key}`);
+                
+                if (!tbody) return;
+
+                const totalIncome = categoryEntries.reduce((sum, e) => sum + (e.ingresos || 0), 0);
+                const totalExpense = categoryEntries.reduce((sum, e) => sum + (e.gastos || 0), 0);
+
+                const incomeEl = document.querySelector(`.total-income-${key}`);
+                const expenseEl = document.querySelector(`.total-expense-${key}`);
+                
+                if (incomeEl) incomeEl.textContent = formatCurrency(totalIncome);
+                if (expenseEl) expenseEl.textContent = formatCurrency(totalExpense);
+
+                document.getElementById(`count-${key}`).textContent = `${categoryEntries.length} registros`;
+
+                if (categoryEntries.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><p>No hay registros aún</p></td></tr>`;
+                } else {
+                    tbody.innerHTML = categoryEntries.map(entry => `
+                        <tr>
+                            <td>${entry.fecha}</td>
+                            <td>${entry.descripcion}</td>
+                            <td style="text-align:right;font-weight:700;color:#0891b2">${entry.ingresos > 0 ? formatCurrency(entry.ingresos) : '-'}</td>
+                            <td style="text-align:right;font-weight:700;color:#9333ea">${entry.gastos > 0 ? formatCurrency(entry.gastos) : '-'}</td>
+                            <td style="text-align:right;font-weight:700;color:#0891b2">${formatCurrency(entry.saldo)}</td>
+                            <td style="text-align:center"><button class="delete-btn" onclick="deleteRecord(${entry.id})">🗑️</button></td>
+                        </tr>
+                    `).join('');
+                }
+            });
+        }
+
+        document.getElementById('btnDailyLog').addEventListener('click', () => {
+            const content = document.getElementById('dailyLogContent');
+            if (dailyLog.length === 0) {
+                content.innerHTML = '<p style="text-align:center;color:var(--gray-500);">No hay cambios registrados aún</p>';
+            } else {
+                content.innerHTML = `<table style="width:100%;"><thead><tr><th>Fecha</th><th>Acción</th><th>Detalles</th></tr></thead><tbody>${dailyLog.slice(-50).reverse().map(log => `<tr><td>${log.date}</td><td><strong>${log.action}</strong></td><td>${log.details}</td></tr>`).join('')}</tbody></table>`;
+            }
+            document.getElementById('dailyLogModal').classList.add('active');
+        });
+
+        document.getElementById('closeDailyLog').addEventListener('click', () => {
+            document.getElementById('dailyLogModal').classList.remove('active');
+        });
+
+        document.getElementById('btnExportPDF').addEventListener('click', () => {
+            const element = document.querySelector('.page-container');
+            html2pdf().set({margin: 10, filename: `contabilidad-${new Date().toISOString().split('T')[0]}.pdf`, html2canvas: {scale: 2}, jsPDF: {orientation: 'portrait', unit: 'mm', format: 'a4'}}).from(element).save();
+            addDailyLog('EXPORTAR_PDF', 'PDF exportado');
+        });
+
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+            const data = {exportDate: new Date().toLocaleString('es-EC'), entries: entries, totals: calculateTotals(), dailyLog: dailyLog, version: '1.4'};
+            const text = JSON.stringify(data, null, 2);
+            const blob = new Blob([text], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `contabilidad-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            addDailyLog('EXPORTAR_JSON', 'JSON exportado');
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createPages();
+            document.querySelectorAll('.input-fecha').forEach(input => {
+                input.valueAsDate = new Date();
+            });
+            autoSyncEnabled = localStorage.getItem('autoSync') === 'true';
+            document.getElementById('enableAutoSync').checked = autoSyncEnabled;
+            updateSyncStatus();
+        });
+    </script>
+</body>
+</html>
